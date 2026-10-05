@@ -1,0 +1,21 @@
+{
+  "ModId": "p3ppc.assist",
+  "ModName": "Battle Assist",
+  "ModAuthor": "NORADEX",
+  "ModVersion": "1.0.0",
+  "ModDescription": "Adds an Assist button that finds a weak target and opens a skill that can exploit it.",
+  "ModDll": "p3ppc.assist.dll",
+  "CanUnload": false,
+  "HasExports": false,
+  "IsLibrary": false,
+  "IsUniversalMod": false,
+  "ModDependencies": [
+    "reloaded.sharedlib.hooks",
+    "p3ppc.InputLibrary",
+    "Reloaded.Memory.SigScan.ReloadedII"
+  ],
+  "OptionalDependencies": [],
+  "SupportedAppId": [
+    "p3p.exe"
+  ]
+}
