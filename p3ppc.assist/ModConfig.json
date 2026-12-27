@@ -1,10 +1,11 @@
 {
   "ModId": "p3ppc.assist",
   "ModName": "Battle Assist",
-  "ModAuthor": "NORADEX",
+  "ModAuthor": "Noradex",
   "ModVersion": "1.0.0",
-  "ModDescription": "Adds an Assist button that finds a weak target and opens a skill that can exploit it.",
+  "ModDescription": "An Assist button that finds a weak target and opens a skill to exploit it.",
   "ModDll": "p3ppc.assist.dll",
+  "ModIcon": "Preview.png",
   "CanUnload": false,
   "HasExports": false,
   "IsLibrary": false,
@@ -17,5 +18,12 @@
   "OptionalDependencies": [],
   "SupportedAppId": [
     "p3p.exe"
-  ]
+  ],
+  "PluginData": {
+    "GameBanana": {
+      "ItemType": "Mod",
+      "ItemId": 744641
+    }
+  },
+  "ProjectUrl": "https://gamebanana.com/mods/744641"
 }

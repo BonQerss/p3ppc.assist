@@ -55,17 +55,12 @@ public class Startup : IMod
         _logger = (ILogger)_modLoader.GetLogger();
         _modLoader.GetController<IReloadedHooks>()?.TryGetTarget(out _hooks!);
 
-        // Your config file is in Config.json.
-        // Need a different name, format or more configurations? Modify the `Configurator`.
-        // If you do not want a config, remove Configuration folder and Config class.
         var configurator = new Configurator(_modLoader.GetModConfigDirectory(_modConfig.ModId));
         configurator.SetContext(new() { Application = _modLoader.GetAppConfig() } );
 
         _configuration = configurator.GetConfiguration<Config>(0);
         _configuration.ConfigurationUpdated += OnConfigurationUpdated;
 
-        // Please put your mod code in the class below,
-        // use this class for only interfacing with mod loader.
         _mod = new Mod(new ModContext()
         {
             Logger = _logger,

@@ -20,5 +20,6 @@
     <Content Include="ModConfig.json" Condition="Exists('ModConfig.json')">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="Preview.png" CopyToOutputDirectory="PreserveNewest" Condition="Exists('Preview.png')" />
   </ItemGroup>
 </Project>

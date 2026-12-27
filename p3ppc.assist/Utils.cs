@@ -11,16 +11,21 @@ internal static class Utils
     private const string Prefix = "[Battle Assist]";
     private const uint MemCommit = 0x1000;
     private const uint PageNoAccess = 0x01;
+    private const uint PageExecute = 0x10;
     private const uint PageReadWrite = 0x04;
     private const uint PageWriteCopy = 0x08;
     private const uint PageGuard = 0x100;
     private const uint PageExecuteReadWrite = 0x40;
     private const uint PageExecuteWriteCopy = 0x80;
 
+    private static readonly nuint MemoryInfoSize = (nuint)Marshal.SizeOf<MemoryBasicInformation>();
+
     private static ILogger _logger = null!;
     private static Config _config = null!;
     private static IStartupScanner _startupScanner = null!;
     internal static nint BaseAddress { get; private set; }
+
+    internal static bool DebugEnabled => _config.DebugEnabled;
 
     internal static void Initialise(ILogger logger, Config config, IStartupScanner startupScanner)
     {
@@ -44,7 +49,6 @@ internal static class Utils
     internal static void LogWarning(string message) => _logger.WriteLine($"{Prefix} WARNING: {message}");
     internal static void LogError(string message) => _logger.WriteLine($"{Prefix} ERROR: {message}", System.Drawing.Color.Red);
     internal static void LogError(string message, Exception exception) => _logger.WriteLine($"{Prefix} ERROR: {message}: {exception.Message}", System.Drawing.Color.Red);
-    internal static void LogException(string stage, Exception exception) => LogError(stage, exception);
 
     internal static void SigScan(string pattern, string name, Action<nint> action)
     {
@@ -64,7 +68,7 @@ internal static class Utils
             }
             catch (Exception exception)
             {
-                LogError($"Failed to set up {name}.", exception);
+                LogError($"Failed to set up {name}", exception);
             }
         });
     }
@@ -117,42 +121,32 @@ internal static class Utils
 
         while (remaining > 0)
         {
-            if (VirtualQuery((nint)(nuint)current, out MemoryBasicInformation info, (nuint)Marshal.SizeOf<MemoryBasicInformation>()) == 0)
+            if (VirtualQuery((nint)(nuint)current, out MemoryBasicInformation info, MemoryInfoSize) == 0)
             {
                 return false;
             }
 
-            if (info.State != MemCommit || (info.Protect & PageGuard) != 0 || (info.Protect & PageNoAccess) != 0)
+            uint protection = info.Protect & 0xFF;
+            if (info.State != MemCommit || (info.Protect & PageGuard) != 0 ||
+                protection == PageNoAccess || protection == PageExecute)
             {
                 return false;
             }
 
-            if (requireWritable)
+            if (requireWritable && protection != PageReadWrite && protection != PageWriteCopy &&
+                protection != PageExecuteReadWrite && protection != PageExecuteWriteCopy)
             {
-                uint protection = info.Protect & 0xFF;
-                if (protection != PageReadWrite && protection != PageWriteCopy && protection != PageExecuteReadWrite && protection != PageExecuteWriteCopy)
-                {
-                    return false;
-                }
+                return false;
             }
 
             ulong baseAddress = (ulong)(nuint)info.BaseAddress;
             ulong regionSize = (ulong)info.RegionSize;
-            if (regionSize == 0 || current < baseAddress)
+            if (regionSize == 0 || current < baseAddress || ulong.MaxValue - baseAddress < regionSize)
             {
                 return false;
             }
 
-            ulong regionEnd;
-            try
-            {
-                regionEnd = checked(baseAddress + regionSize);
-            }
-            catch
-            {
-                return false;
-            }
-
+            ulong regionEnd = baseAddress + regionSize;
             if (current >= regionEnd)
             {
                 return false;
@@ -185,5 +179,4 @@ internal static class Utils
 
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern nuint VirtualQuery(nint lpAddress, out MemoryBasicInformation lpBuffer, nuint dwLength);
-
 }
