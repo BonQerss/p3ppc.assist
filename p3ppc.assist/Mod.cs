@@ -1,3 +1,4 @@
+using p3ppc.InputLibrary.Interfaces;
 using p3ppc.assist.Configuration;
 using p3ppc.assist.Template;
 using Reloaded.Hooks.Definitions;
@@ -123,7 +124,9 @@ public unsafe class Mod : ModBase
 
     private readonly IReloadedHooks? _hooks;
     private readonly IModLoader? _modLoader;
-    private InputLibraryBridge? _input;
+    private IInputHook? _input;
+    private int _keyboardInput;
+    private int _controllerInput;
     private nint _turnAddress;
     private nint _menuAddress;
     private int _hookOwner;
@@ -200,7 +203,7 @@ public unsafe class Mod : ModBase
         try
         {
             QueueNativeScans(_hooks);
-            StartInputBridgeSafely();
+            AttachInputLibrary();
             context.ModLoader.OnModLoaderInitialized += OnModLoaderInitialized;
             Utils.LogDebug("Waiting for startup scans.");
         }
@@ -308,7 +311,7 @@ public unsafe class Mod : ModBase
     {
         try
         {
-            StartInputBridgeSafely();
+            AttachInputLibrary();
             ResolveBattleControlsPersonaInterop();
             _personaInteropResolved = true;
 
@@ -387,24 +390,22 @@ public unsafe class Mod : ModBase
         Utils.LogDebug("Assist is ready.");
     }
 
-    private void StartInputBridgeSafely()
+    private void AttachInputLibrary()
     {
         if (_modLoader == null || _input != null)
         {
             return;
         }
 
-        try
+        if (_modLoader.GetController<IInputHook>()?.TryGetTarget(out var input) == true)
         {
-            _input = new InputLibraryBridge(_modLoader);
-            _input.Input += OnInput;
-            _input.Start();
-            Utils.LogDebug("Input Library bridge attached.");
+            _input = input;
+            _input.OnInput += OnInput;
+            Utils.LogDebug("Input Library attached.");
         }
-        catch (Exception ex)
+        else
         {
-            _input = null;
-            Utils.LogWarning($"Input Library is not ready: {ex.Message}");
+            Utils.LogWarning("Input Library is not ready.");
         }
     }
 
@@ -542,7 +543,11 @@ public unsafe class Mod : ModBase
     {
         try
         {
-            if (!_enabled || !risingEdge || (input & InputRB) == 0 || CurrentPhase != AssistPhase.Idle)
+            ref int last = ref keyboard ? ref _keyboardInput : ref _controllerInput;
+            int pressed = input & ~last;
+            last = input;
+
+            if (!_enabled || (pressed & InputRB) == 0 || CurrentPhase != AssistPhase.Idle)
             {
                 return;
             }

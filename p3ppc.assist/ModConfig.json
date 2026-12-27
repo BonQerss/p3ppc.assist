@@ -23,6 +23,17 @@
     "GameBanana": {
       "ItemType": "Mod",
       "ItemId": 744641
+    },
+    "GameBananaDependencies": {
+      "IdToConfigMap": {
+        "p3ppc.InputLibrary": {
+          "Config": {
+            "ItemType": "Mod",
+            "ItemId": 744616
+          },
+          "ReleaseMetadataName": "p3ppc.InputLibrary.ReleaseMetadata.json"
+        }
+      }
     }
   },
   "ProjectUrl": "https://gamebanana.com/mods/744641"
